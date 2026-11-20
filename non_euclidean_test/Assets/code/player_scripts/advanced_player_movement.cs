@@ -14,6 +14,7 @@ public class advanced_player_movement : MonoBehaviour
 
     #endregion
     #region movement
+    int acceleration = 0;
     private Vector2 movement_direction;
     private bool is_grounded;
     private bool on_wall;
@@ -60,7 +61,7 @@ public class advanced_player_movement : MonoBehaviour
 
 
     #region movement functions
-    private void linear_movement(int acceleration)
+    private void linear_movement(int speed)
     {
         
         float current_speed;
@@ -69,31 +70,25 @@ public class advanced_player_movement : MonoBehaviour
 
         if(movement_direction.magnitude != 0)
         {
-            if (current_speed > max_linear_velocity && is_grounded == false)
+            
+            if (current_speed > max_linear_velocity)
             {
-                player_body.linearVelocity = movement_direction * current_speed;
-            }
-            else if (current_speed > max_linear_velocity && is_grounded == true)
-            {
-                
+                player_body.linearVelocity = this.transform.rotation * new Vector3(movement_direction.x * current_speed,player_body.linearVelocity.y, movement_direction.y * current_speed) ;
             }
             else
             {
-                if(current_speed < max_linear_velocity)
-                {
-                    current_velocity += new Vector3(movement_direction.x*acceleration,player_body.linearVelocity.y, movement_direction.y*acceleration);
-                }
-                else
-                {
-                    current_velocity = movement_direction*max_linear_velocity;
-                }
+                acceleration += speed / 10;
+                current_velocity = this.transform.rotation * new Vector3(movement_direction.x*acceleration,player_body.linearVelocity.y, movement_direction.y*acceleration);
             }
 
             player_body.linearVelocity = current_velocity;
-
-
             
         }
+        else
+        {
+            acceleration = 0;
+        }
+        Debug.Log($"current speed is {player_body.linearVelocity.magnitude}"); 
 
 
         
