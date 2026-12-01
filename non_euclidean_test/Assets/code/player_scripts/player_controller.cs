@@ -5,7 +5,7 @@ public class player_controller : MonoBehaviour
 {
     #region serialized fields
     [Header("Movement stats")]
-    [SerializeField] public int movement_speed = 10;
+    [SerializeField] public float movement_speed = 10;
     [Header("camera stats")]
     [SerializeField] private float sensitivity = 1f;
     [SerializeField] private float smoothing = 1.5f;

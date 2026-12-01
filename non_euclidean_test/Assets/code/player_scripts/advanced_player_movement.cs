@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class advanced_player_movement : MonoBehaviour
 {
@@ -6,7 +7,8 @@ public class advanced_player_movement : MonoBehaviour
     #region serialized fields
     [Header("Advanced movement stats")]
     [SerializeField] private float decceleration = 10f;
-    [SerializeField] private int max_linear_velocity = 10;
+    [SerializeField] private float max_linear_velocity = 10;
+    [SerializeField] private float sprint_speed = 2f;
 
     [Header("Player collisions")]
     [SerializeField] float floor_detection_range = 5f;
@@ -14,11 +16,13 @@ public class advanced_player_movement : MonoBehaviour
 
     #endregion
     #region movement
-    int acceleration = 0;
+    float acceleration = 0;
     private Vector2 movement_direction;
     private bool is_grounded;
     private bool on_wall;
     private Vector3 current_velocity;
+    private float sprint_max;
+    private float linear_velocity_cap;
 
     #endregion
     #region misc variables
@@ -33,6 +37,7 @@ public class advanced_player_movement : MonoBehaviour
 
     void Awake()
     {
+        sprint_max = max_linear_velocity * sprint_speed;
         //GetComponent 
         if(GetComponent<player_controller>() != null)
         {
@@ -51,34 +56,50 @@ public class advanced_player_movement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        int acceleration_speed = player_stats.movement_speed;
+        float acceleration_speed = player_stats.movement_speed;
+        movement_direction = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
+        Debug.Log($"movement_direction = {movement_direction} magnitude = {movement_direction.magnitude}");
+        
         check_collisions();
 
-
         linear_movement(acceleration_speed);
-      
+
+        //sprint
+        if(Keyboard.current.leftShiftKey.isPressed)
+        {
+            linear_velocity_cap = sprint_max;
+        }
+        else
+        {
+            linear_velocity_cap = max_linear_velocity;
+        }
+        if(Keyboard.current.leftShiftKey.isPressed)
+        {
+            
+        }
     }
 
 
     #region movement functions
-    private void linear_movement(int speed)
+    private void linear_movement(float speed)
     {
         
         float current_speed;
         current_speed = player_body.linearVelocity.magnitude;
-        movement_direction = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")).normalized;
-
         if(movement_direction.magnitude != 0)
         {
             
-            if (current_speed > max_linear_velocity)
+            if (current_speed > linear_velocity_cap)
             {
-                player_body.linearVelocity = this.transform.rotation * new Vector3(movement_direction.x * current_speed,player_body.linearVelocity.y, movement_direction.y * current_speed) ;
+                current_velocity = this.transform.rotation * new Vector3(movement_direction.x * player_body.linearVelocity.x ,player_body.linearVelocity.y, movement_direction.y * player_body.linearVelocity.z);
             }
             else
             {
-                acceleration += speed / 10;
-                current_velocity = this.transform.rotation * new Vector3(movement_direction.x*acceleration,player_body.linearVelocity.y, movement_direction.y*acceleration);
+                if(acceleration < linear_velocity_cap)
+                {
+                   acceleration += speed / 10; 
+                }
+                current_velocity = this.transform.rotation * new Vector3(movement_direction.x*acceleration,player_body.linearVelocity.y, movement_direction.y * acceleration);
             }
 
             player_body.linearVelocity = current_velocity;
@@ -86,10 +107,14 @@ public class advanced_player_movement : MonoBehaviour
         }
         else
         {
-            acceleration = 0;
+            if(current_speed < linear_velocity_cap)
+            {
+                acceleration = current_speed;
+            }
+                        
         }
-        Debug.Log($"current speed is {player_body.linearVelocity.magnitude}"); 
-
+        //Debug.Log($"current speed is {player_body.linearVelocity.magnitude}"); 
+        
 
         
     }
@@ -145,6 +170,7 @@ public class advanced_player_movement : MonoBehaviour
     {
         
     }
+
 
     #endregion
     #region debugging
