@@ -9,10 +9,12 @@ public class advanced_player_movement : MonoBehaviour
     [SerializeField] private float decceleration = 10f;
     [SerializeField] private float max_linear_velocity = 10;
     [SerializeField] private float sprint_speed = 2f;
+    [SerializeField] float jump_height = 1;
 
     [Header("Player collisions")]
     [SerializeField] float floor_detection_range = 5f;
     [SerializeField] float wall_detection_radius = 5f;
+
 
     #endregion
     #region movement
@@ -58,7 +60,6 @@ public class advanced_player_movement : MonoBehaviour
     {
         float acceleration_speed = player_stats.movement_speed;
         movement_direction = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
-        Debug.Log($"movement_direction = {movement_direction} magnitude = {movement_direction.magnitude}");
         
         check_collisions();
 
@@ -73,9 +74,11 @@ public class advanced_player_movement : MonoBehaviour
         {
             linear_velocity_cap = max_linear_velocity;
         }
-        if(Keyboard.current.leftShiftKey.isPressed)
+        
+        //jump
+        if(Keyboard.current.spaceKey.wasPressedThisFrame && is_grounded == true)
         {
-            
+            player_body.AddForce(Vector3.up * jump_height,ForceMode.Impulse);
         }
     }
 
