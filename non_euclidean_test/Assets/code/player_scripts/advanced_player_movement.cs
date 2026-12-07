@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class advanced_player_movement : MonoBehaviour
 {
@@ -10,6 +11,8 @@ public class advanced_player_movement : MonoBehaviour
     [SerializeField] private float max_linear_velocity = 10;
     [SerializeField] private float sprint_speed = 2f;
     [SerializeField] float jump_height = 1;
+    [SerializeField] float jump_speed_boost = 1;
+    [SerializeField] float boost_falloff = 1;
 
     [Header("Player collisions")]
     [SerializeField] float floor_detection_range = 5f;
@@ -25,6 +28,7 @@ public class advanced_player_movement : MonoBehaviour
     private Vector3 current_velocity;
     private float sprint_max;
     private float linear_velocity_cap;
+    private float boost;
 
     #endregion
     #region misc variables
@@ -79,14 +83,26 @@ public class advanced_player_movement : MonoBehaviour
         if(Keyboard.current.spaceKey.wasPressedThisFrame && is_grounded == true)
         {
             player_body.AddForce(Vector3.up * jump_height,ForceMode.Impulse);
+            boost++;
         }
+        //player boost which ramps up speed
+        if(boost > 0 && is_grounded)
+        {
+            StartCoroutine(decrease_boost());
+            
+        }
+        else
+        {
+            StopCoroutine(decrease_boost());
+        }
+        Mathf.Clamp(boost,0,9999999);
+        
     }
 
 
     #region movement functions
     private void linear_movement(float speed)
     {
-        
         float current_speed;
         current_speed = player_body.linearVelocity.magnitude;
         if(movement_direction.magnitude != 0)
@@ -94,7 +110,10 @@ public class advanced_player_movement : MonoBehaviour
             
             if (current_speed > linear_velocity_cap)
             {
-                current_velocity = this.transform.rotation * new Vector3(movement_direction.x * player_body.linearVelocity.x ,player_body.linearVelocity.y, movement_direction.y * player_body.linearVelocity.z);
+                if(is_grounded)
+                {
+                    current_velocity =  transform.rotation * Vector3.forward * current_speed;
+                }
             }
             else
             {
@@ -102,10 +121,10 @@ public class advanced_player_movement : MonoBehaviour
                 {
                    acceleration += speed / 10; 
                 }
-                current_velocity = this.transform.rotation * new Vector3(movement_direction.x*acceleration,player_body.linearVelocity.y, movement_direction.y * acceleration);
+                current_velocity = Vector3.ClampMagnitude(this.transform.rotation * new Vector3(movement_direction.x*acceleration,player_body.linearVelocity.y, movement_direction.y * acceleration),linear_velocity_cap);
             }
 
-            player_body.linearVelocity = current_velocity;
+            player_body.linearVelocity = new Vector3(current_velocity.x,player_body.linearVelocity.y,current_velocity.z);
             
         }
         else
@@ -116,10 +135,10 @@ public class advanced_player_movement : MonoBehaviour
             }
                         
         }
-        //Debug.Log($"current speed is {player_body.linearVelocity.magnitude}"); 
-        
+        //Debugging logs
 
-        
+        //Debug.Log($"current speed is {player_body.linearVelocity.magnitude}"); 
+        //Debug.Log($"boost is {boost}");
     }
 
     private void check_collisions()
@@ -144,6 +163,7 @@ public class advanced_player_movement : MonoBehaviour
         }
 
         //wall check
+        /*
         RaycastHit wall_hit;
         Physics.SphereCast(this.transform.position,wall_detection_radius,Vector3.forward,out wall_hit,wall_detection_radius);
         if(wall_hit.collider != null)
@@ -163,14 +183,40 @@ public class advanced_player_movement : MonoBehaviour
         {
             on_wall = false;
         }
-
-        
-
-        
+        */
+    }
+    IEnumerator decrease_boost()
+    {
+        yield return new WaitForSeconds(0.1f);
+        if(is_grounded && boost > 0)
+        {
+            boost -= boost_falloff;
+        }
         
     }
-    private void dash()
+
+    void OnCollisionEnter(Collision other)
     {
+        //interactions when hiting a wall
+        if(other.collider.gameObject.CompareTag("wall"))
+        {
+            Vector3 colision_normal = other.contacts[0].normal;
+            float colision_angle = Vector3.Angle(transform.rotation * Vector3.forward,colision_normal);
+            if(colision_angle < 50)
+            {
+               current_velocity = new Vector3(current_velocity.x * -1,current_velocity.y,current_velocity.z * -1); 
+            }
+            else if(colision_angle > 50 && colision_angle < 135)
+            {
+                Debug.Log($"hit with side: angle {colision_angle}");
+            }
+            else
+            {
+                Debug.Log($"hit with front: angle {colision_angle}");
+            }
+
+        }
+
         
     }
 
