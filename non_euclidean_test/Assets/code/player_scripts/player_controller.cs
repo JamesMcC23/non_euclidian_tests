@@ -72,12 +72,10 @@ public class player_controller : MonoBehaviour
             {
                 advanced_movement_script.enabled = false; 
             }
-            Vector2 target_move_velocity = new Vector2(Input.GetAxis("Horizontal")*movement_speed, Input.GetAxis("Vertical")*movement_speed );
-            current_velocity = transform.rotation * new Vector3(target_move_velocity.x, player_body.linearVelocity.y,target_move_velocity.y);
+            Vector2 target_move_velocity = new Vector2(Input.GetAxis("Horizontal") * movement_speed, Input.GetAxis("Vertical") * movement_speed);
+            current_velocity = transform.rotation * new Vector3(target_move_velocity.x, player_body.linearVelocity.y, target_move_velocity.y);
             player_body.linearVelocity = current_velocity;
+
         }
     }
-
-
-
 }

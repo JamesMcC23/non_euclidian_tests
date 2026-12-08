@@ -13052,7 +13052,6 @@ Transform:
   - {fileID: 1702393635}
   - {fileID: 2023202497}
   - {fileID: 1476714745}
-  - {fileID: 1301446585}
   - {fileID: 918598833}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -54709,14 +54708,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1301446584}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 32.6701, y: 7.9341, z: -111.64}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 5.7701015, y: 8.2341, z: 98.89}
   m_LocalScale: {x: 26.590996, y: 15.7880125, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 322769086}
   - {fileID: 1166480580}
-  m_Father: {fileID: 178918607}
+  m_Father: {fileID: 1324361560}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &1301446586
 MeshCollider:
@@ -54871,6 +54870,7 @@ Transform:
   - {fileID: 241605650}
   - {fileID: 847311045}
   - {fileID: 1245111908}
+  - {fileID: 1301446585}
   - {fileID: 1307682042}
   - {fileID: 708706337}
   - {fileID: 147860894}
@@ -86222,8 +86222,8 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1894842385}
   serializedVersion: 5
-  m_Mass: 2
-  m_LinearDamping: 2
+  m_Mass: 1
+  m_LinearDamping: 1
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
@@ -86284,11 +86284,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::advanced_player_movement
   decceleration: 0.01
-  max_linear_velocity: 20
+  max_linear_velocity: 50
   sprint_speed: 1.5
-  jump_height: 20
+  jump_height: 3
   jump_speed_boost: 1
   boost_falloff: 0.1
+  drag: 0.5
   floor_detection_range: 1.3
   wall_detection_radius: 0.9
 --- !u!114 &1894842394
@@ -86303,7 +86304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af6c372fce91ae148b96cf81b0f25f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::player_controller
-  movement_speed: 1
+  movement_speed: 2
   sensitivity: 1
   smoothing: 1.5
   advanced_movement: 1
