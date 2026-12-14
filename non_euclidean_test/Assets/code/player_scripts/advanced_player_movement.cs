@@ -10,31 +10,29 @@ public class advanced_player_movement : MonoBehaviour
     //variables
     #region serialized fields
     [Header("Advanced movement stats")]
-    [SerializeField] private float decceleration = 10f;
     [SerializeField] private float max_linear_velocity = 10;
     [SerializeField] private float sprint_speed = 2f;
     [SerializeField] float jump_height = 1;
     [SerializeField] float jump_speed_boost = 1;
     [SerializeField] float boost_falloff = 1;
-    [SerializeField] float drag = 1;
 
     [Header("Player collisions")]
     [SerializeField] float floor_detection_range = 5f;
     [SerializeField] float wall_detection_radius = 5f;
 
-
     #endregion
     #region movement
-    float acceleration = 0;
     private Vector2 movement_direction;
     private bool is_grounded;
     private bool on_wall;
-    private Vector3 current_velocity;
+    private float current_speed;
     private float sprint_max;
     private float linear_velocity_cap;
     private float boost;
     private float acceleration_speed;
     private bool is_jumping;
+    private float bounce_force;
+    private float force_dampen;
 
     #endregion
     #region misc variables
@@ -70,9 +68,17 @@ public class advanced_player_movement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
         acceleration_speed = player_stats.movement_speed;
         movement_direction = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
+        if(current_speed > 0)
+        {
+            force_dampen = 1 - (current_speed / (max_linear_velocity + boost));
+        }
+        else
+        {
+            force_dampen = 1;
+        }
+        
         
         check_collisions();
 
@@ -92,7 +98,7 @@ public class advanced_player_movement : MonoBehaviour
         if(Keyboard.current.spaceKey.isPressed && is_grounded == true)
         {
             is_jumping = true;
-            boost++;
+            
         }
         else
         {
@@ -114,56 +120,37 @@ public class advanced_player_movement : MonoBehaviour
 
     void FixedUpdate()
     {
+        Vector3 current_movement_velocity = new Vector3(player_body.linearVelocity.x, 0, player_body.linearVelocity.z);
         if (is_jumping)
         {
+            is_jumping = false;
+            boost++;
             player_body.AddForce(Vector3.up * jump_height, ForceMode.Impulse);
         }
 
         linear_movement();
+
     }
 
 
     #region movement functions
     private void linear_movement()
     {
-        Vector3 current_movement_velocity = new Vector3(player_body.linearVelocity.x, 0, player_body.linearVelocity.y);
-        float current_speed;
         current_speed = player_body.linearVelocity.magnitude;
         if(movement_direction.normalized.magnitude > 0)
         {
-            if(current_speed < max_linear_velocity)
+            if(force_dampen != 0)
             {
-                if(current_speed != max_linear_velocity)
-                {
-                    player_body.AddForce(transform.rotation * new Vector3(movement_direction.x, 0, movement_direction.y) * ((acceleration_speed * 10) + boost), ForceMode.Force);
-                }
-                else
-                {
-                    player_body.AddForce(transform.rotation * new Vector3(movement_direction.x, 0, movement_direction.y) * max_linear_velocity, ForceMode.VelocityChange);
-                }
+                player_body.AddForce(transform.rotation * new Vector3(movement_direction.x, 0, movement_direction.y) * ((acceleration_speed * 10) + boost) * force_dampen, ForceMode.Force);
             }
-            else
-            {
-                Debug.Log("too fast bro");
-                
-            }
-            
-            
-
-            if (current_movement_velocity.magnitude > linear_velocity_cap)
-            {
-                Vector3 movement_vector = current_movement_velocity.normalized * acceleration_speed;
-                player_body.linearVelocity = new Vector3(movement_vector.x, player_body.linearVelocity.y, movement_vector.z);
-            }
-
 
         }
-        
 
         //Debugging logs
 
         //Debug.Log($"current speed is {player_body.linearVelocity.magnitude}"); 
         //Debug.Log($"boost is {boost}");
+        //Debug.Log($"dampen is {force_dampen}");
     }
 
     private void check_collisions()
@@ -175,7 +162,7 @@ public class advanced_player_movement : MonoBehaviour
         {
             if(ground_hit.collider.gameObject.CompareTag("floor"))
             {
-                player_body.linearDamping = drag;
+                
                 is_grounded = true;
             }
             else
@@ -192,25 +179,35 @@ public class advanced_player_movement : MonoBehaviour
 
         //wall check
         
-        RaycastHit wall_hit;
-        Physics.SphereCast(this.transform.position,wall_detection_radius,Vector3.forward,out wall_hit,wall_detection_radius);
-        if(wall_hit.collider != null)
-        {
-            if(wall_hit.collider.gameObject.CompareTag("wall"))
-            {
-                on_wall = true;
-            }
-            else
-            {
-                on_wall = false;
-            }
+        //RaycastHit wall_hit;
+        //Physics.SphereCast(this.transform.position,wall_detection_radius,Vector3.forward,out wall_hit,wall_detection_radius);
+        
+        //if(wall_hit.collider != null)
+        //{
+            
+        //    if (wall_hit.collider.gameObject.CompareTag("wall"))
+        //    {
+                
+        //        on_wall = true;
+        //    }
+        //    else
+        //    {
+        //        on_wall = false;
+        //    }
 
             
-        }
-        else
-        {
-            on_wall = false;
-        }
+        //}
+        //else
+        //{
+        //    on_wall = false;
+        //}
+
+        //debugging
+        //if(wall_hit.collider != null)
+        //{
+        //    Debug.Log(wall_hit.collider.gameObject);
+        //}
+        
         
     }
     IEnumerator decrease_boost()
@@ -230,22 +227,32 @@ public class advanced_player_movement : MonoBehaviour
         {
             Vector3 colision_normal = other.contacts[0].normal;
             float colision_angle = Vector3.Angle(transform.rotation * Vector3.forward,colision_normal);
-            if(colision_angle < 50)
+            var direction = transform.InverseTransformPoint(other.transform.position);
+            if(colision_angle < 55)
             {
-               //current_velocity = linear; 
+                player_body.AddForce(transform.rotation * Vector3.forward * current_speed, ForceMode.VelocityChange);
+                boost++;
             }
-            else if(colision_angle > 50 && colision_angle < 135)
-            {
-                Debug.Log($"hit with side: angle {colision_angle}");
+            else if(colision_angle > 55 && colision_angle < 135)
+            { 
+                if(direction.x > 0 && movement_direction.x < 0) //left
+                {
+                   player_body.AddForce(transform.rotation * new Vector3(0.4f, 0,1) * current_speed, ForceMode.VelocityChange);
+                    boost++;
+                }
+                else if(direction.x < 0 && movement_direction.x > 0) //right
+                {
+                   player_body.AddForce(transform.rotation * new Vector3(-0.4f, 0, 1) * current_speed, ForceMode.VelocityChange);
+                    boost++;
+                }
             }
             else
             {
                 Debug.Log($"hit with front: angle {colision_angle}");
             }
-
+            //Debug.Log(colision_normal);
+            Debug.Log(direction);
         }
-
-        
     }
 
 
