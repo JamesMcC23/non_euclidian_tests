@@ -61,14 +61,14 @@ Material:
     m_Floats:
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _fog_density: 0.2
+    - _fog_density: 0.68
     - _room_offset_y: 0
-    - _shade_min: 0.3
+    - _shade_min: -0.11
     - _tiling: 1
     - _use_main_light: 0
     m_Colors:
     - _fog_color: {r: 0, g: 0, b: 0, a: 1}
-    - _light_direction: {r: 90, g: 90, b: 90, a: 0}
-    - _room_size: {r: 26.591, g: 15.78801, b: 45, a: 0}
+    - _light_direction: {r: -90, g: 90, b: 0, a: 0}
+    - _room_size: {r: 5.133, g: 5.985, b: 15, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
